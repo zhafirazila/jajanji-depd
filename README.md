@@ -1,53 +1,79 @@
-# Jajanji — source pengembangan 0.1.0
+# Jajanji
 
-Aplikasi pencatatan pengeluaran Android offline-first. Fondasi MVVM menggunakan Provider/ChangeNotifier, repository dengan dependency injection, SQLite, dan widget yang dapat digunakan kembali. Aplikasi tidak membutuhkan server atau login.
+**Jajan, lalu janji mencatat.**
 
-## Cara menjalankan di Windows
+Jajanji adalah aplikasi Android untuk membantu pengguna mencatat dan memahami pengeluaran sehari-hari, baik melalui pembayaran tunai maupun digital. Aplikasi dirancang dengan pendekatan *offline-first*, sehingga pengguna dapat mencatat pengeluaran tanpa registrasi akun maupun koneksi internet.
 
-Paket ini memuat source Dart, test, dan konfigurasi dependensi, bukan APK atau project Android yang sudah dibangun. Flutter SDK dan Android SDK harus tersedia. Ekstrak ZIP, masuk ke folder `jajanji_source`, kemudian jalankan `SETUP_WINDOWS.cmd` dari CMD. Script akan membuat folder project `jajanji` di sebelah folder source melalui `flutter create`, menyalin source, menjalankan pub get, formatter, analyzer, dan test. Jika folder target sudah ada, script berhenti agar tidak menimpa pekerjaan lama. Pastikan tidak menjalankan script dari dalam ZIP.
+Proyek ini dikembangkan sebagai bagian dari mata kuliah **Digital Entrepreneurship Product Development (DEPD)**, Program Studi Informatika, Universitas Ciputra Online.
 
-```cmd
-flutter doctor
-SETUP_WINDOWS.cmd
-cd ..\jajanji
-flutter devices
+## Fitur aplikasi
+
+| Fitur | Status pengembangan |
+| --- | --- |
+| Onboarding dan personalisasi nama panggilan tanpa akun | Implementasi awal |
+| Pencatatan pengeluaran berdasarkan nominal, kategori, catatan, metode pembayaran, dan tanggal | Implementasi awal |
+| Riwayat, detail, edit, dan hapus transaksi | Implementasi awal |
+| Penyimpanan data lokal menggunakan SQLite | Implementasi awal |
+| Beranda dan rekap pengeluaran berdasarkan kategori dan metode pembayaran | Implementasi awal |
+| Pemilihan periode bulan dan tahun | Implementasi awal |
+| Pengingat pencatatan harian | Direncanakan |
+
+## Teknologi dan arsitektur
+
+- **Flutter & Dart** — pengembangan aplikasi Android.
+- **MVVM (Model–View–ViewModel)** — pemisahan tampilan, data, dan logika aplikasi.
+- **Provider & ChangeNotifier** — pengelolaan state dan pembaruan antarmuka.
+- **SQLite (sqflite)** — penyimpanan transaksi dan preferensi secara lokal.
+- **Repository Pattern & Dependency Injection** — abstraksi akses data untuk mendukung pemeliharaan dan pengujian kode.
+
+### Struktur proyek
+
+```text
+lib/
+├── core/          # Tema dan format data
+├── data/          # Konfigurasi database lokal
+├── models/        # Model transaksi
+├── repositories/  # Kontrak dan implementasi akses data
+├── viewmodels/    # State dan logika aplikasi
+├── views/         # Halaman dan navigasi
+├── widgets/       # Komponen antarmuka reusable
+└── main.dart      # Entry point aplikasi
+test/              # Unit test
+```
+
+## Menjalankan aplikasi
+
+Pastikan Flutter SDK, Android SDK, serta emulator atau perangkat Android telah tersedia.
+
+```bash
+git clone https://github.com/zhafirazila/jajanji-depd.git
+cd jajanji-depd
+flutter pub get
 flutter run
 ```
 
-Untuk memeriksa manual:
+Untuk menjalankan melalui Android Studio, buka folder proyek, pilih perangkat Android, lalu jalankan `lib/main.dart`.
 
-```cmd
-flutter pub get
-dart format lib test
+## Pengujian
+
+```bash
 flutter analyze
 flutter test
-flutter run
 ```
 
-## Struktur
+Pengujian awal mencakup model transaksi, validasi formulir, operasi CRUD dan rekap melalui *fake repository*, serta format rupiah. Pada pemeriksaan awal tanggal 10 Desember 2026, analyzer tidak menemukan masalah dan keempat unit test lulus. Aplikasi juga telah dijalankan pada tablet dan ponsel Android untuk evaluasi awal antarmuka. Pengujian integrasi SQLite dan penyempurnaan kesesuaian antarmuka dengan desain high-fidelity masih berlangsung.
 
-- `models`: model immutable, enum kategori dan metode pembayaran.
-- `data`: inisialisasi database SQLite dan tabel preferensi.
-- `repositories`: kontrak dan implementasi penyimpanan.
-- `viewmodels`: state, validasi, mutasi data, rekap.
-- `views`: onboarding, shell/tab, form, dan detail.
-- `widgets`: komponen visual reusable, warna mengikuti referensi HiFi.
-- `test`: unit test dengan repository palsu; bukan pengujian SQLite Android.
+## Pengelolaan pengembangan
 
-## Status pengerjaan
+Pengembangan menggunakan Scrum dengan Product Backlog dan Sprint Backlog yang dikelola melalui Jira. Riwayat perubahan kode didokumentasikan melalui Git dan GitHub, dengan ID issue Jira pada pesan commit untuk mendukung keterlacakan pekerjaan.
 
-Source awal mencakup KAN-10–19: fondasi, CRUD lokal, onboarding, form, detail/edit/hapus, Beranda dan rekap, pilihan bulan/tahun, nama panggilan. UI adalah implementasi awal yang mengacu pada HiFi (bukan reproduksi pixel-perfect). KAN-20 (pengingat Android), pengujian perangkat, build APK dan finalisasi masih belum selesai. Tidak ada data transaksi dummy. Tidak ada klaim sudah build atau lulus test: Flutter SDK tidak tersedia di lingkungan penulisan source ini.
+| Sprint | Periode | Fokus |
+| --- | --- | --- |
+| Sprint 1 | 10–13 Desember 2026 | Fondasi aplikasi dan manajemen transaksi |
+| Sprint 2 | 14–16 Desember 2026 | Rekap, pengingat, pengujian, dan persiapan rilis |
 
-## Pengujian manual yang perlu dilakukan
+## Pengembang
 
-1. Install/run di Android; masukkan nama, tutup dan buka kembali; nama tetap tersimpan.
-2. Tambah transaksi Rp18.000 kategori Makanan, Tunai, tanggal hari ini. Nominal nol, kategori kosong, atau metode kosong harus ditolak. Enter pada catatan tidak menyimpan.
-3. Tutup dan buka kembali, dengan internet dimatikan. Transaksi harus tetap tersedia.
-4. Buka detail dari Riwayat, edit Rp18.000 menjadi Rp22.000. Beranda dan Rekap harus ikut berubah. Batal hapus tidak mengubah data; konfirmasi hapus menghilangkan transaksi.
-5. Pilih bulan tanpa transaksi: total Rp0, rincian kategori kosong.
-6. Ubah nama dari Pengaturan; setelah simpan tetap kembali ke Pengaturan, bukan Welcome.
-7. Uji ukuran layar, keyboard, error database, dan nominal panjang. Lanjutkan pengingat setelah alur inti stabil.
-
-## Git
-
-Setelah setup dan pemeriksaan berhasil, jalankan `git status`. Jika belum menjadi repository, `git init`. Buat commit berdasarkan pekerjaan aktual dan gunakan ID Jira. Jangan unggah database lokal, konfigurasi mesin, keystore, token atau rahasia. Contoh commit pertama: `KAN-10 chore: initialize MVVM architecture`. Paket ini belum di-push ke GitHub.
+**Zhafira Zila Qonita**  
+Program Studi Informatika — Universitas Ciputra Online  
+Digital Entrepreneurship Product Development · 2026
