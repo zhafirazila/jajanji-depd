@@ -7,6 +7,7 @@ import '../viewmodels/pengeluaran_viewmodel.dart';
 import '../viewmodels/preferensi_viewmodel.dart';
 import '../widgets/komponen.dart';
 import 'form_pengeluaran.dart';
+import 'berhasil_menyimpan.dart';
 import 'detail.dart';
 import 'onboarding.dart';
 
@@ -18,13 +19,22 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int tab = 0;
+
+  /// Beralih tab setelah A06 tanpa membuat MainShell baru.
+  void _pilihTujuan(TujuanSetelahSimpan tujuan) {
+    if (!mounted) return;
+    setState(() => tab = tujuan == TujuanSetelahSimpan.riwayat ? 1 : 0);
+  }
+
   @override
   Widget build(BuildContext context) => Latar(
       child: Scaffold(
           body: SafeArea(
               child: IndexedStack(index: tab, children: [
-            BerandaPage(lihatSemua: () => setState(() => tab = 1)),
-            const RiwayatPage(),
+            BerandaPage(
+                lihatSemua: () => setState(() => tab = 1),
+                onTujuan: _pilihTujuan),
+            RiwayatPage(onTujuan: _pilihTujuan),
             const RekapPage(),
             const PengaturanPage()
           ])),
@@ -60,8 +70,11 @@ Widget? statusData(PengeluaranViewModel vm) {
 }
 
 class BerandaPage extends StatelessWidget {
-  const BerandaPage({super.key, required this.lihatSemua});
+  const BerandaPage({super.key, required this.lihatSemua, this.onTujuan});
   final VoidCallback lihatSemua;
+
+  /// Mengarahkan hasil penyimpanan ke tab yang dipilih pengguna.
+  final ValueChanged<TujuanSetelahSimpan>? onTujuan;
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<PengeluaranViewModel>();
@@ -98,7 +111,7 @@ class BerandaPage extends StatelessWidget {
         TombolUtama(
             teks: 'Tambah Pengeluaran',
             icon: Icons.add_circle_outline,
-            onPressed: () => bukaForm(context)),
+            onPressed: () => bukaForm(context, onTujuan: onTujuan)),
         const SizedBox(height: 16),
         Panel(
             child: Column(children: [
@@ -114,7 +127,9 @@ class BerandaPage extends StatelessWidget {
                 child: const Text('Lihat Semua', style: TextStyle(color: ink)))
           ]),
           if (vm.data.isEmpty)
-            Kosong(teks: 'Belum ada catatan', onTap: () => bukaForm(context))
+            Kosong(
+                teks: 'Belum ada catatan',
+                onTap: () => bukaForm(context, onTujuan: onTujuan))
           else
             ...vm.data.take(5).map((p) =>
                 BarisTransaksi(data: p, onTap: () => bukaDetail(context, p)))
@@ -129,7 +144,10 @@ class BerandaPage extends StatelessWidget {
 }
 
 class RiwayatPage extends StatelessWidget {
-  const RiwayatPage({super.key});
+  const RiwayatPage({super.key, this.onTujuan});
+
+  /// Callback tab untuk pencatatan pertama dari Riwayat kosong.
+  final ValueChanged<TujuanSetelahSimpan>? onTujuan;
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<PengeluaranViewModel>();
@@ -150,7 +168,8 @@ class RiwayatPage extends StatelessWidget {
       else if (groups.isEmpty)
         Panel(
             child: Kosong(
-                teks: 'Belum ada transaksi', onTap: () => bukaForm(context)))
+                teks: 'Belum ada transaksi',
+                onTap: () => bukaForm(context, onTujuan: onTujuan)))
       else
         ...groups.entries.map((e) => Padding(
             padding: const EdgeInsets.only(bottom: 12),

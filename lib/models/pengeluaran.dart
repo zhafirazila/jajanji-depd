@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+
 enum Kategori {
   makanan('Makanan'),
   jajan('Jajan'),
@@ -51,4 +53,62 @@ class Pengeluaran {
         tanggal: DateTime.fromMillisecondsSinceEpoch(row['tanggal'] as int),
         catatan: row['catatan'] as String,
       );
+}
+
+/// Formatter nominal pengeluaran dengan format ribuan Indonesia.
+///
+/// Mengubah input seperti 50000 menjadi 50.000 secara otomatis.
+/// Pemformatan hanya memengaruhi tampilan, bukan nilai numerik
+/// yang disimpan ke database SQLite.
+class NominalInputFormatter extends TextInputFormatter {
+  /// Menghapus karakter selain angka dan menambahkan pemisah ribuan.
+  static String format(String value) {
+    final digits = value.replaceAll(RegExp(r'[^0-9]'), '');
+
+    return digits.replaceAllMapped(
+      RegExp(r'\B(?=(\d{3})+(?!\d))'),
+      (_) => '.',
+    );
+  }
+
+  /// Memformat nominal setiap kali pengguna mengubah input.
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final digits = newValue.text.replaceAll(RegExp(r'[^0-9]'), '');
+
+    // Membatasi nominal maksimal 12 digit.
+    if (digits.length > 12) {
+      return oldValue;
+    }
+
+    final formatted = format(digits);
+
+    // Menghitung jumlah digit sebelum posisi kursor.
+    final cursor =
+        newValue.selection.end.clamp(0, newValue.text.length).toInt();
+
+    final digitsBeforeCursor = newValue.text
+        .substring(0, cursor)
+        .replaceAll(RegExp(r'[^0-9]'), '')
+        .length;
+
+    // Menyesuaikan posisi kursor setelah pemisah ribuan ditambahkan.
+    int offset = 0;
+    int count = 0;
+
+    while (offset < formatted.length && count < digitsBeforeCursor) {
+      if (formatted[offset] != '.') {
+        count++;
+      }
+      offset++;
+    }
+
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: offset),
+    );
+  }
 }
