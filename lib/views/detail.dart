@@ -5,6 +5,7 @@ import '../core/tema.dart';
 import '../models/pengeluaran.dart';
 import '../viewmodels/pengeluaran_viewmodel.dart';
 import '../widgets/komponen.dart';
+import '../widgets/dialog_jajanji.dart';
 import 'form_pengeluaran.dart';
 
 void bukaDetail(BuildContext context, Pengeluaran p) => Navigator.of(context)
@@ -68,27 +69,9 @@ class DetailPage extends StatelessWidget {
                             onPressed: vm.menyimpan
                                 ? null
                                 : () async {
-                                    final yakin = await showDialog<bool>(
-                                        context: context,
-                                        builder: (c) => AlertDialog(
-                                                title: const Text(
-                                                    'Hapus transaksi?'),
-                                                content: Text(
-                                                    'Pengeluaran ${rupiah(p.nominal)} akan dihapus permanen.'),
-                                                actions: [
-                                                  TextButton(
-                                                      onPressed: () =>
-                                                          Navigator.pop(
-                                                              c, false),
-                                                      child:
-                                                          const Text('Batal')),
-                                                  FilledButton(
-                                                      onPressed: () =>
-                                                          Navigator.pop(
-                                                              c, true),
-                                                      child:
-                                                          const Text('Hapus'))
-                                                ]));
+                                    final yakin = await konfirmasiHapusJajanji(
+                                        context,
+                                        nominal: p.nominal);
                                     if (yakin != true || !context.mounted) {
                                       return;
                                     }

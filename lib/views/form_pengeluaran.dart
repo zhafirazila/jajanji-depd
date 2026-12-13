@@ -7,6 +7,7 @@ import '../models/pengeluaran.dart' hide NominalInputFormatter;
 import '../viewmodels/form_pengeluaran_viewmodel.dart';
 import '../viewmodels/pengeluaran_viewmodel.dart';
 import '../widgets/komponen.dart';
+import '../widgets/dialog_jajanji.dart';
 import 'berhasil_menyimpan.dart';
 
 /// Membuka form tambah atau edit dengan ViewModel khusus untuk satu transaksi.
@@ -94,8 +95,8 @@ class _FormPengeluaranPageState extends State<FormPengeluaranPage> {
     final batasAwal = DateTime(2000);
     // Transaksi lama yang terlanjur bertanggal masa depan tetap dapat diedit.
     // Pembatasan initialDate mencegah assertion error pada date picker.
-    final d = await showDatePicker(
-      context: context,
+    final d = await pilihTanggalJajanji(
+      context,
       initialDate: tanggalAwal.isAfter(hariIni)
           ? hariIni
           : (tanggalAwal.isBefore(batasAwal) ? batasAwal : tanggalAwal),

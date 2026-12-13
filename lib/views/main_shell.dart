@@ -6,6 +6,7 @@ import '../models/pengeluaran.dart';
 import '../viewmodels/pengeluaran_viewmodel.dart';
 import '../viewmodels/preferensi_viewmodel.dart';
 import '../widgets/komponen.dart';
+import '../widgets/dialog_jajanji.dart';
 import 'form_pengeluaran.dart';
 import 'berhasil_menyimpan.dart';
 import 'detail.dart';
@@ -217,8 +218,7 @@ class _RekapPageState extends State<RekapPage> {
               icon: const Icon(Icons.calendar_month_outlined),
               label: Text(bulanLabel(bulan)),
               onPressed: () async {
-                final d = await showDialog<DateTime>(
-                    context: context, builder: (_) => _PilihBulan(awal: bulan));
+                final d = await pilihPeriodeJajanji(context, awal: bulan);
                 if (d != null && mounted) setState(() => bulan = d);
               })),
       const SizedBox(height: 12),
@@ -293,50 +293,6 @@ class _RekapPageState extends State<RekapPage> {
       ]
     ]);
   }
-}
-
-class _PilihBulan extends StatefulWidget {
-  const _PilihBulan({required this.awal});
-  final DateTime awal;
-  @override
-  State<_PilihBulan> createState() => _PilihBulanState();
-}
-
-class _PilihBulanState extends State<_PilihBulan> {
-  late int tahun = widget.awal.year;
-  late int bulan = widget.awal.month;
-  @override
-  Widget build(BuildContext context) => AlertDialog(
-          title: const Text('Pilih bulan dan tahun'),
-          content: Column(mainAxisSize: MainAxisSize.min, children: [
-            DropdownButton<int>(
-                isExpanded: true,
-                value: tahun,
-                items: List.generate(101, (i) => 2000 + i)
-                    .map((y) => DropdownMenuItem(value: y, child: Text('$y')))
-                    .toList(),
-                onChanged: (v) {
-                  if (v != null) setState(() => tahun = v);
-                }),
-            DropdownButton<int>(
-                isExpanded: true,
-                value: bulan,
-                items: List.generate(
-                    12,
-                    (i) => DropdownMenuItem(
-                        value: i + 1, child: Text(bulanId[i]))),
-                onChanged: (v) {
-                  if (v != null) setState(() => bulan = v);
-                })
-          ]),
-          actions: [
-            TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Batal')),
-            FilledButton(
-                onPressed: () => Navigator.pop(context, DateTime(tahun, bulan)),
-                child: const Text('Terapkan'))
-          ]);
 }
 
 class PengaturanPage extends StatelessWidget {
