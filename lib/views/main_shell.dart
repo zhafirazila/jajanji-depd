@@ -259,7 +259,12 @@ class _RekapPageState extends State<RekapPage> {
               style: TextStyle(
                   color: ink, fontSize: 17, fontWeight: FontWeight.w800)),
           if (entries.isEmpty)
-            const Kosong(teks: 'Belum ada pengeluaran pada bulan ini')
+            const SizedBox(
+              width: double.infinity,
+              child: Kosong(
+                teks: 'Belum ada pengeluaran pada bulan ini',
+              ),
+            )
           else
             ...entries.map((e) => Padding(
                 padding: const EdgeInsets.only(top: 14),
