@@ -21,6 +21,8 @@ Future<bool?> bukaForm(
   TujuanSetelahSimpan? tujuan;
   final hasil = await Navigator.of(context).push<bool>(
     MaterialPageRoute(
+        settings: RouteSettings(
+            name: awal == null ? 'tambah_pengeluaran' : 'edit_pengeluaran'),
         builder: (_) => ChangeNotifierProvider(
               create: (_) => FormPengeluaranViewModel(awal),
               child: FormPengeluaranPage(onTujuan: (value) => tujuan = value),

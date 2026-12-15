@@ -1,3 +1,5 @@
+import '../widgets/pengingat_panel.dart';
+import '../services/pengingat_service.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../core/format.dart';
@@ -20,6 +22,47 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int tab = 0;
+  bool _membukaDariNotifikasi = false;
+  final _permintaan = AndroidPengingatService.instance.permintaanCatat;
+
+  @override
+  void initState() {
+    super.initState();
+    _permintaan.addListener(_cekNotifikasi);
+    _cekNotifikasi();
+  }
+
+  @override
+  void dispose() {
+    _permintaan.removeListener(_cekNotifikasi);
+    super.dispose();
+  }
+
+  void _cekNotifikasi() {
+    if (!_permintaan.value || _membukaDariNotifikasi) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted || !_permintaan.value || _membukaDariNotifikasi) return;
+      _permintaan.value = false;
+      // Do not discard an existing form or unsaved input.
+      Route<dynamic>? atas;
+      Navigator.of(context).popUntil((route) {
+        atas = route;
+        return true;
+      });
+      if (atas?.settings.name == 'tambah_pengeluaran' ||
+          atas?.settings.name == 'edit_pengeluaran') {
+        return;
+      }
+      _membukaDariNotifikasi = true;
+      try {
+        await bukaForm(context, onTujuan: _pilihTujuan);
+      } finally {
+        _membukaDariNotifikasi = false;
+        if (mounted) _cekNotifikasi();
+      }
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
 
   /// Beralih tab setelah A06 tanpa membuat MainShell baru.
   void _pilihTujuan(TujuanSetelahSimpan tujuan) {
@@ -98,7 +141,11 @@ class BerandaPage extends StatelessWidget {
               style: TextStyle(color: muted, fontSize: 12)),
           Text('Halo, $nama!',
               style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800))
-        ]))
+        ])),
+        IconButton(
+            tooltip: 'Pengingat Pencatatan',
+            icon: const Icon(Icons.notifications_outlined, color: lime),
+            onPressed: () => bukaPengingat(context)),
       ]),
       const SizedBox(height: 20),
       if (status != null)
@@ -313,10 +360,20 @@ class PengaturanPage extends StatelessWidget {
         const CircleAvatar(
             backgroundColor: lime, child: Icon(Icons.person, color: ink)),
         const SizedBox(width: 10),
-        Text(nama,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold))
+        Expanded(
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(nama,
+              style:
+                  const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+          const Text('Pengguna Jajanji',
+              style: TextStyle(color: muted, fontSize: 12)),
+        ]))
       ]),
       const SizedBox(height: 20),
+      const Text('PREFERENSI & INFORMASI',
+          style: TextStyle(color: muted, fontSize: 12)),
+      const SizedBox(height: 8),
       Panel(
           child: Column(children: [
         ListTile(
@@ -328,6 +385,16 @@ class PengaturanPage extends StatelessWidget {
             trailing: const Icon(Icons.chevron_right, color: ink),
             onTap: () => Navigator.push(context,
                 MaterialPageRoute(builder: (_) => const NamaPage(edit: true)))),
+        const Divider(color: Color(0xFFB7D8C3)),
+        ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.notifications_outlined, color: ink),
+            title: const Text('Pengingat Pencatatan',
+                style: TextStyle(color: ink, fontWeight: FontWeight.bold)),
+            subtitle:
+                const Text('Atur jadwal catatan', style: TextStyle(color: ink)),
+            trailing: const Icon(Icons.chevron_right, color: ink),
+            onTap: () => bukaPengingat(context)),
         const Divider(color: Color(0xFFB7D8C3)),
         const ListTile(
             contentPadding: EdgeInsets.zero,
@@ -344,7 +411,11 @@ class PengaturanPage extends StatelessWidget {
                 style: TextStyle(color: ink, fontWeight: FontWeight.bold)),
             subtitle:
                 Text('Versi pengembangan 0.1.0', style: TextStyle(color: ink)))
-      ]))
+      ])),
+      const SizedBox(height: 12),
+      const Text('Data tersimpan pada perangkat ini.',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: muted, fontSize: 12)),
     ]);
   }
 }

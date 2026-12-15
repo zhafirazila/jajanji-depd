@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'core/tema.dart';
+import 'services/pengingat_service.dart';
 import 'data/app_database.dart';
 import 'repositories/sqlite_pengeluaran_repository.dart';
 import 'repositories/preferensi_repository.dart';
@@ -10,8 +11,13 @@ import 'views/onboarding.dart';
 import 'views/main_shell.dart';
 import 'widgets/komponen.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  try {
+    await AndroidPengingatService.instance.mulai();
+  } catch (e) {
+    debugPrint('Inisialisasi pengingat: $e');
+  }
   final database = AppDatabase();
   runApp(MultiProvider(providers: [
     ChangeNotifierProvider(
