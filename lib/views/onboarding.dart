@@ -212,18 +212,23 @@ class _NamaPageState extends State<NamaPage> {
   Widget build(BuildContext context) {
     final vm = context.watch<PreferensiViewModel>();
     final konten = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 32),
         const Center(child: Icon(Icons.person_outline, size: 80, color: lime)),
         const SizedBox(height: 28),
         Text(
           widget.edit ? 'Ubah nama panggilan' : 'Boleh tahu nama panggilanmu?',
-          style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontSize: 28,
+            fontWeight: FontWeight.w800,
+          ),
         ),
         const SizedBox(height: 10),
         const Text(
           'Nama hanya disimpan pada perangkat ini.',
+          textAlign: TextAlign.center,
           style: TextStyle(color: muted),
         ),
         const SizedBox(height: 30),
@@ -257,9 +262,10 @@ class _NamaPageState extends State<NamaPage> {
           // Mode ubah nama mempertahankan susunan form biasa. Footer bawah
           // khusus onboarding, agar perubahan ini tidak meluas ke backlog lain.
           child: widget.edit
-              ? ListView(
+              ? _LayoutOnboarding(
                   padding: const EdgeInsets.all(20),
-                  children: [konten, const SizedBox(height: 20), tombol],
+                  konten: konten,
+                  footer: tombol,
                 )
               : _LayoutOnboarding(
                   padding: const EdgeInsets.all(20),
